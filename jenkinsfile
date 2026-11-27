@@ -1,0 +1,40 @@
+pipeline{
+    agent any
+    stages{
+        stage("terraform initialize"){
+            steps{
+                withCredentials([[ $class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'd8e48c1f-2766-4315-8746-43f30e883ba1']]){
+                bat 'terraform --version'
+                bat 'terraform init'
+            }
+            }
+            steps{
+                withCredentials([[ $class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'd8e48c1f-2766-4315-8746-43f30e883ba1']]){
+                bat 'terraform fmt'
+                bat 'terraform validate'
+            }
+            }
+            steps{
+                withCredentials([[ $class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'd8e48c1f-2766-4315-8746-43f30e883ba1']]){
+                bat 'terraform plan -out=tfplan'
+            }
+            }
+            steps{
+                withCredentials([[ $class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'd8e48c1f-2766-4315-8746-43f30e883ba1']]){
+                bat 'terraform apply -auto-approve'
+            }
+            }
+            post{
+                always{
+                    echo "========always========"
+                }
+                success{
+                    echo "========terraform initialize executed successfully========"
+                }
+                failure{
+                    echo "========terraform initialize execution failed========"
+                }
+            }
+        }
+    }
+}
